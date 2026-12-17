@@ -1,95 +1,163 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FORMULA 1 in Korea — Korean Grand Prix 2028 (Speculative Poster)</title>
-  <!-- 한글 본문 서체: Google Fonts (나머지 서체는 fonts 폴더에 포함) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      FORMULA 1 in Korea — Korean Grand Prix 2028 (Speculative Poster)
+    </title>
+    <!-- 한글 본문 서체: Google Fonts (나머지 서체는 fonts 폴더에 포함) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- 글로벌 내비게이션: 로고만 화면에 고정 -->
+    <header class="gnb">
+      <a class="gnb__logo" href="#top" aria-label="Formula 1 — 처음으로">
+        <svg viewBox="0 0 120 30" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M101.087 30H101.712V27.1069H101.722L102.762 30H103.302L104.342 27.1069H104.353V30H104.978V26.2512H104.064L103.056 29.1863H103.045L102.011 26.2512H101.087V30ZM97.6275 26.8181H98.8138V30H99.47V26.8181H100.662V26.2512H97.6275V26.8181ZM90 30L120 0H101.944L71.9444 30H90ZM85.6987 13.065H49.3819C38.3138 13.065 36.3769 13.6519 31.6362 18.3925C27.2025 22.8263 20.0006 30 20.0006 30H35.7325L39.4856 26.2469C41.9531 23.7794 43.2256 23.5238 48.4069 23.5238H75.2406L85.6987 13.065ZM31.1519 16.2531C27.8775 19.3425 20.7531 26.2631 16.9131 30H0C0 30 13.5525 16.4869 21.085 9.0725C28.8456 1.685 32.7144 0 46.9487 0H98.7644L87.545 11.2188H48.0012C37.9994 11.2188 35.7519 11.9119 31.1519 16.2531Z"
+          />
+        </svg>
+      </a>
+    </header>
+    <main id="top">
+      <!-- ① 히어로: 하나의 그리드 안에 레이어를 겹침(Pile) -->
+      <section class="hero" aria-label="Korean Grand Prix 2028">
+        <h1 class="hero__title" lang="en" aria-label="Formula 1 in Korea">
+          <span aria-hidden="true">F</span><span aria-hidden="true">O</span
+          ><span aria-hidden="true">R</span><span aria-hidden="true">M</span
+          ><span aria-hidden="true">U</span><span aria-hidden="true">L</span
+          ><span aria-hidden="true">A</span><span aria-hidden="true">1</span>
+        </h1>
+        <div class="hero__tint" aria-hidden="true"></div>
+        <img
+          class="hero__media"
+          src="assets/songdo-f1-red.png"
+          alt="송도 스카이라인 앞 시가지 서킷을 달리는 F1 머신"
+          width="1440"
+          height="900"
+        />
+        <!-- 타이틀 앞: 빨강·검정 2도 이미지 (하늘은 투명) -->
+        <p class="hero__script" lang="en" aria-hidden="true">In Korea</p>
+        <p class="hero__slogan">
+          15년 만의 귀환,<br />
+          이번엔 바다 위 도시로
+        </p>
+        <p class="hero__lead">
+          2013년 영암 이후 15년, F1이 다시 한국으로 돌아옵니다. 이번 무대는 도시
+          한가운데입니다. 인천공항에서 30분, 바다를 메워 세운 도시 송도의 도로가
+          하루 동안 서킷으로 바뀝니다.
+        </p>
+        <p class="hero__meta">
+          <time class="hero__date" datetime="2028-10-13/2028-10-15"
+            >2028. 10. 13 FRI - 10. 15 SUN</time
+          >
+          <!-- ModeNine에 en dash(–) 글리프가 없어 하이픈 사용 -->
+          <span class="hero__venue">인천 송도 시가지 서킷</span>
+        </p>
+      </section>
 
-  <!-- 글로벌 내비게이션: 로고만 화면에 고정 -->
-  <header class="gnb">
-    <a class="gnb__logo" href="#top" aria-label="Formula 1 — 처음으로">
-      <svg viewBox="0 0 120 30" aria-hidden="true"><path fill="currentColor" d="M101.087 30H101.712V27.1069H101.722L102.762 30H103.302L104.342 27.1069H104.353V30H104.978V26.2512H104.064L103.056 29.1863H103.045L102.011 26.2512H101.087V30ZM97.6275 26.8181H98.8138V30H99.47V26.8181H100.662V26.2512H97.6275V26.8181ZM90 30L120 0H101.944L71.9444 30H90ZM85.6987 13.065H49.3819C38.3138 13.065 36.3769 13.6519 31.6362 18.3925C27.2025 22.8263 20.0006 30 20.0006 30H35.7325L39.4856 26.2469C41.9531 23.7794 43.2256 23.5238 48.4069 23.5238H75.2406L85.6987 13.065ZM31.1519 16.2531C27.8775 19.3425 20.7531 26.2631 16.9131 30H0C0 30 13.5525 16.4869 21.085 9.0725C28.8456 1.685 32.7144 0 46.9487 0H98.7644L87.545 11.2188H48.0012C37.9994 11.2188 35.7519 11.9119 31.1519 16.2531Z"/></svg>
-    </a>
-  </header>
+      <!-- ② 레이스 정보: 서킷 게이지 + 메타 정보 -->
+      <section class="race" aria-labelledby="race-laps">
+        <div class="race__stage wrapper">
+          <div class="race__scene">
+            <!-- 좁은 화면: 서킷을 화면에 붙잡아 두는 스크롤 구간 -->
+            <figure class="race__circuit">
+              <svg
+                viewBox="0 0 459 389"
+                role="img"
+                aria-label="송도 시가지 서킷 레이아웃"
+              >
+                <path
+                  class="track track--base"
+                  pathLength="1"
+                  d="M48.1 90.7C48.1 90.7 40.6 85.5 49.2 77.6L64.2 70C64.2 70 69 68.4 68.4 62.9C67.7 57.5 59.6 25.9 57.2 23.1C54.8 20.4 41.9 8.9 41.9 8.9C41.9 8.9 36.7 4.2 30.8 9.5C24.8 14.8 9.1 41.2 7.8 45.1C6.6 49 6.1 60.1 11.6 76.7C17.1 93.3 53.2 143 33.5 240.7C33.5 240.7 30.7 245 41 247C51.3 249 67.6 255.1 65.6 266C63.6 276.8 77 309.2 88 300.3L103.4 282.6L143.9 266.9C143.9 266.9 151.9 262.9 161.2 270.5L170.4 279.3C170.4 279.3 173.8 282.1 173.7 291C173.7 300 179.3 315.6 187 322.6C194.7 329.6 246.6 381.8 246.6 381.8C246.6 381.8 252.5 383.3 258.1 377.3L449.2 171.9C449.2 171.9 455.3 164.1 446.8 160.9C438.2 157.7 400.1 142.7 400.1 142.7C400.1 142.7 390.1 140 380.6 146.9C371.2 153.8 364.4 169 359.9 173.9C355.3 178.8 271.4 267.2 271.4 267.2C271.4 267.2 264.3 276.5 248.7 271.4C233 266.4 222.1 262.1 211.2 252C200.4 241.9 48.1 90.7 48.1 90.7Z"
+                />
+                <path
+                  class="track track--progress"
+                  pathLength="1"
+                  d="M48.1 90.7C48.1 90.7 40.6 85.5 49.2 77.6L64.2 70C64.2 70 69 68.4 68.4 62.9C67.7 57.5 59.6 25.9 57.2 23.1C54.8 20.4 41.9 8.9 41.9 8.9C41.9 8.9 36.7 4.2 30.8 9.5C24.8 14.8 9.1 41.2 7.8 45.1C6.6 49 6.1 60.1 11.6 76.7C17.1 93.3 53.2 143 33.5 240.7C33.5 240.7 30.7 245 41 247C51.3 249 67.6 255.1 65.6 266C63.6 276.8 77 309.2 88 300.3L103.4 282.6L143.9 266.9C143.9 266.9 151.9 262.9 161.2 270.5L170.4 279.3C170.4 279.3 173.8 282.1 173.7 291C173.7 300 179.3 315.6 187 322.6C194.7 329.6 246.6 381.8 246.6 381.8C246.6 381.8 252.5 383.3 258.1 377.3L449.2 171.9C449.2 171.9 455.3 164.1 446.8 160.9C438.2 157.7 400.1 142.7 400.1 142.7C400.1 142.7 390.1 140 380.6 146.9C371.2 153.8 364.4 169 359.9 173.9C355.3 178.8 271.4 267.2 271.4 267.2C271.4 267.2 264.3 276.5 248.7 271.4C233 266.4 222.1 262.1 211.2 252C200.4 241.9 48.1 90.7 48.1 90.7Z"
+                />
+              </svg>
+              <figcaption class="race__lap" lang="en">
+                LAP <span class="race__lap-num"></span> / 62
+              </figcaption>
+            </figure>
+          </div>
 
-  <main id="top">
+          <div class="race__info">
+            <header class="race__head" lang="en">
+              <h2 class="race__laps" id="race-laps">62 LAPS</h2>
+              <ul class="race__specs" role="list">
+                <li>4,960 M</li>
+                <li>15 TURNS</li>
+                <li>337 KM/H</li>
+                <li>1:17 LAP</li>
+              </ul>
+            </header>
 
-    <!-- ① 히어로: 하나의 그리드 안에 레이어를 겹침(Pile) -->
-    <section class="hero" aria-label="Korean Grand Prix 2028">
-      <h1 class="hero__title" lang="en" aria-label="Formula 1 in Korea">
-        <span aria-hidden="true">F</span><span aria-hidden="true">O</span><span aria-hidden="true">R</span><span aria-hidden="true">M</span><span aria-hidden="true">U</span><span aria-hidden="true">L</span><span aria-hidden="true">A</span><span aria-hidden="true">1</span>
-      </h1>
-      <div class="hero__tint" aria-hidden="true"></div>
-      <img class="hero__media" src="assets/songdo-f1-red.png" alt="송도 스카이라인 앞 시가지 서킷을 달리는 F1 머신" width="1440" height="900"> <!-- 타이틀 앞: 빨강·검정 2도 이미지 (하늘은 투명) -->
-      <p class="hero__script" lang="en" aria-hidden="true">In Korea</p>
-      <p class="hero__slogan">15년 만의 귀환,<br> 이번엔 바다 위 도시로</p>
-      <p class="hero__lead">2013년 영암 이후 15년, F1이 다시 한국으로 돌아옵니다. 이번 무대는 도시 한가운데입니다. 인천공항에서 30분, 바다를 메워 세운 도시 송도의 도로가 하루 동안 서킷으로 바뀝니다.</p>
-      <p class="hero__meta">
-        <time class="hero__date" datetime="2028-10-13/2028-10-15">2028. 10. 13 FRI - 10. 15 SUN</time> <!-- ModeNine에 en dash(–) 글리프가 없어 하이픈 사용 -->
-        <span class="hero__venue">인천 송도 시가지 서킷</span>
+            <p class="race__desc">
+              송도 시가지 서킷은 달빛축제공원 일대의 공공도로를 잇는 4,960m
+              코스입니다. 15개의 코너와 피트 빌딩을 따라 뻗은 긴 직선에서 머신은
+              시속 337km까지 가속하고, 고층 빌딩 숲과 바다 사이로 62바퀴를
+              달립니다.
+            </p>
+
+            <section
+              class="schedule schedule--practice"
+              aria-labelledby="sch-practice"
+            >
+              <h3 class="schedule__title" id="sch-practice" lang="en">
+                PRACTICE
+              </h3>
+              <dl class="schedule__list" lang="en">
+                <div class="schedule__row">
+                  <dt><time datetime="2028-10-13">FRI 10.13</time></dt>
+                  <dd>Practice 1 · 13:30</dd>
+                </div>
+                <div class="schedule__row">
+                  <dt><time datetime="2028-10-13">FRI 10.13</time></dt>
+                  <dd>Practice 2 · 17:00</dd>
+                </div>
+                <div class="schedule__row">
+                  <dt><time datetime="2028-10-14">SAT 10.14</time></dt>
+                  <dd>Practice 3 · 12:30</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="schedule schedule--race" aria-labelledby="sch-race">
+              <h3 class="schedule__title" id="sch-race" lang="en">RACE</h3>
+              <dl class="schedule__list" lang="en">
+                <div class="schedule__row">
+                  <dt><time datetime="2028-10-14">SAT 10.14</time></dt>
+                  <dd>Qualifying · 16:00</dd>
+                </div>
+                <div class="schedule__row">
+                  <dt><time datetime="2028-10-15">SUN 10.15</time></dt>
+                  <dd>Grand Prix · 15:00</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ③ 저작권·출처 표기 -->
+    <footer class="credit wrapper" lang="en">
+      <p>
+        Speculative design · Student project · Not affiliated with Formula 1 ·
+        F1 marks © Formula One Licensing B.V. · Track: Incheon City proposal
+        (2026, Tilke) · Images: AI generated · © 2026 김주영
       </p>
-    </section>
-
-    <!-- ② 레이스 정보: 서킷 게이지 + 메타 정보 -->
-    <section class="race" aria-labelledby="race-laps">
-      <div class="race__stage wrapper">
-
-        <div class="race__scene">            <!-- 좁은 화면: 서킷을 화면에 붙잡아 두는 스크롤 구간 -->
-        <figure class="race__circuit">
-          <svg viewBox="0 0 459 389" role="img" aria-label="송도 시가지 서킷 레이아웃">
-            <path class="track track--base" pathLength="1" d="M48.1 90.7C48.1 90.7 40.6 85.5 49.2 77.6L64.2 70C64.2 70 69 68.4 68.4 62.9C67.7 57.5 59.6 25.9 57.2 23.1C54.8 20.4 41.9 8.9 41.9 8.9C41.9 8.9 36.7 4.2 30.8 9.5C24.8 14.8 9.1 41.2 7.8 45.1C6.6 49 6.1 60.1 11.6 76.7C17.1 93.3 53.2 143 33.5 240.7C33.5 240.7 30.7 245 41 247C51.3 249 67.6 255.1 65.6 266C63.6 276.8 77 309.2 88 300.3L103.4 282.6L143.9 266.9C143.9 266.9 151.9 262.9 161.2 270.5L170.4 279.3C170.4 279.3 173.8 282.1 173.7 291C173.7 300 179.3 315.6 187 322.6C194.7 329.6 246.6 381.8 246.6 381.8C246.6 381.8 252.5 383.3 258.1 377.3L449.2 171.9C449.2 171.9 455.3 164.1 446.8 160.9C438.2 157.7 400.1 142.7 400.1 142.7C400.1 142.7 390.1 140 380.6 146.9C371.2 153.8 364.4 169 359.9 173.9C355.3 178.8 271.4 267.2 271.4 267.2C271.4 267.2 264.3 276.5 248.7 271.4C233 266.4 222.1 262.1 211.2 252C200.4 241.9 48.1 90.7 48.1 90.7Z"/>
-            <path class="track track--progress" pathLength="1" d="M48.1 90.7C48.1 90.7 40.6 85.5 49.2 77.6L64.2 70C64.2 70 69 68.4 68.4 62.9C67.7 57.5 59.6 25.9 57.2 23.1C54.8 20.4 41.9 8.9 41.9 8.9C41.9 8.9 36.7 4.2 30.8 9.5C24.8 14.8 9.1 41.2 7.8 45.1C6.6 49 6.1 60.1 11.6 76.7C17.1 93.3 53.2 143 33.5 240.7C33.5 240.7 30.7 245 41 247C51.3 249 67.6 255.1 65.6 266C63.6 276.8 77 309.2 88 300.3L103.4 282.6L143.9 266.9C143.9 266.9 151.9 262.9 161.2 270.5L170.4 279.3C170.4 279.3 173.8 282.1 173.7 291C173.7 300 179.3 315.6 187 322.6C194.7 329.6 246.6 381.8 246.6 381.8C246.6 381.8 252.5 383.3 258.1 377.3L449.2 171.9C449.2 171.9 455.3 164.1 446.8 160.9C438.2 157.7 400.1 142.7 400.1 142.7C400.1 142.7 390.1 140 380.6 146.9C371.2 153.8 364.4 169 359.9 173.9C355.3 178.8 271.4 267.2 271.4 267.2C271.4 267.2 264.3 276.5 248.7 271.4C233 266.4 222.1 262.1 211.2 252C200.4 241.9 48.1 90.7 48.1 90.7Z"/>
-          </svg>
-          <figcaption class="race__lap" lang="en">LAP <span class="race__lap-num"></span> / 62</figcaption>
-        </figure>
-        </div>
-
-        <div class="race__info">
-          <header class="race__head" lang="en">
-            <h2 class="race__laps" id="race-laps">62 LAPS</h2>
-            <ul class="race__specs" role="list">
-              <li>4,960 M</li>
-              <li>15 TURNS</li>
-              <li>337 KM/H</li>
-              <li>1:17 LAP</li>
-            </ul>
-          </header>
-
-          <p class="race__desc">송도 시가지 서킷은 달빛축제공원 일대의 공공도로를 잇는 4,960m 코스입니다. 15개의 코너와 피트 빌딩을 따라 뻗은 긴 직선에서 머신은 시속 337km까지 가속하고, 고층 빌딩 숲과 바다 사이로 62바퀴를 달립니다.</p>
-
-          <section class="schedule schedule--practice" aria-labelledby="sch-practice">
-            <h3 class="schedule__title" id="sch-practice" lang="en">PRACTICE</h3>
-            <dl class="schedule__list" lang="en">
-              <div class="schedule__row"><dt><time datetime="2028-10-13">FRI 10.13</time></dt><dd>Practice 1 · 13:30</dd></div>
-              <div class="schedule__row"><dt><time datetime="2028-10-13">FRI 10.13</time></dt><dd>Practice 2 · 17:00</dd></div>
-              <div class="schedule__row"><dt><time datetime="2028-10-14">SAT 10.14</time></dt><dd>Practice 3 · 12:30</dd></div>
-            </dl>
-          </section>
-
-          <section class="schedule schedule--race" aria-labelledby="sch-race">
-            <h3 class="schedule__title" id="sch-race" lang="en">RACE</h3>
-            <dl class="schedule__list" lang="en">
-              <div class="schedule__row"><dt><time datetime="2028-10-14">SAT 10.14</time></dt><dd>Qualifying · 16:00</dd></div>
-              <div class="schedule__row"><dt><time datetime="2028-10-15">SUN 10.15</time></dt><dd>Grand Prix · 15:00</dd></div>
-            </dl>
-          </section>
-        </div>
-
-      </div>
-    </section>
-  </main>
-
-  <!-- ③ 저작권·출처 표기 -->
-  <footer class="credit wrapper" lang="en">
-    <p>Speculative design · Student project · Not affiliated with Formula 1 · F1 marks © Formula One Licensing B.V. · Track: Incheon City proposal (2026, Tilke) · Images: AI generated · © 2026 김주영</p>
-  </footer>
-
-</body>
+    </footer>
+  </body>
 </html>
