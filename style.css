@@ -1,31 +1,53 @@
 /* =============================================================
    FORMULA 1 in Korea — 반응형 웹 포스터
-   레이어 순서: reset → tokens → base → layout → components → motion
+   파일 순서 = 레이어 순서 (뒤에 있는 레이어가 이김)
+     1. reset   브라우저 기본값 정리
+     2. tokens  색 · 서체 · 글자 크기 · 간격 변수
+     3. base    서체 등록 · 문서 기본값
+     4. layout  페이지 골조: wrapper · 내비 · 크레딧
+     5. hero    히어로 한 덩어리: 그리드 → 타이틀 → 레이어 → 글 → 태블릿 → 데스크탑
+     6. race    레이스 한 덩어리: 그리드 → 서킷 → 정보 → 일정 → 컨테이너 쿼리
+     7. motion  스크롤 연출 전부 (지원 브라우저 + 움직임 허용일 때만)
    ============================================================= */
-@layer reset, tokens, base, layout, components, motion;
-
-/* 숫자를 애니메이션하려면 타입을 등록해야 함 (LAP 카운터용) */
-@property --lap { syntax: "<integer>"; inherits: true; initial-value: 62; }
-
+@layer reset, tokens, base, layout, hero, race, motion;
 
 /* -------------------------------------------------------------
-   1. RESET — A (more) Modern CSS Reset (Andy Bell)
+   1. RESET — A (more) Modern CSS Reset (Andy Bell)에서 이 페이지에 쓰는 것만
    ------------------------------------------------------------- */
 @layer reset {
-  *, *::before, *::after { box-sizing: border-box; }                                   /* 테두리·여백을 너비에 포함 */
-  html { -moz-text-size-adjust: none; -webkit-text-size-adjust: none; text-size-adjust: none; } /* 모바일 글자 자동 확대 막기 */
-  body, h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin-block-end: 0; }           /* 아래 기본 여백 제거 */
-  ul[role="list"], ol[role="list"] { list-style: none; }                                /* role=list 목록의 점 제거 */
-  body { min-block-size: 100vh; line-height: 1.5; }                                      /* 기본 행간 */
-  h1, h2, h3, h4, button, input, label { line-height: 1.1; }                            /* 제목·입력은 짧은 행간 */
-  h1, h2, h3, h4 { text-wrap: balance; }                                                /* 제목 줄 길이 균형 */
-  a:not([class]) { text-decoration-skip-ink: auto; color: currentColor; }               /* 기본 링크 정리 */
-  img, picture { max-inline-size: 100%; display: block; }                               /* 이미지가 넘치지 않게 */
-  input, button, textarea, select { font-family: inherit; font-size: inherit; }         /* 폼도 같은 서체 */
-  textarea:not([rows]) { min-block-size: 10em; }                                        /* 빈 textarea 최소 높이 */
-  :target { scroll-margin-block: 5ex; }                                                 /* 앵커 이동 시 위 여유 */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  } /* 테두리·여백을 너비에 포함 */
+  html {
+    -moz-text-size-adjust: none;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+  } /* 모바일 글자 자동 확대 막기 */
+  body,
+  h1,
+  h2,
+  h3,
+  p,
+  figure,
+  dl,
+  dd {
+    margin: 0;
+  } /* 브라우저 기본 여백 제거 → 화면 끝까지 꽉 채움 */
+  ul[role="list"] {
+    list-style: none;
+  } /* role=list 목록의 점 제거 */
+  h1,
+  h2,
+  h3 {
+    line-height: 1.1;
+  } /* 제목은 짧은 행간 */
+  img {
+    max-inline-size: 100%;
+    display: block;
+  } /* 이미지가 넘치지 않게 */
 }
-
 
 /* -------------------------------------------------------------
    2. TOKENS — 색 · 서체 · 타입 스케일 · 간격 · 모션
@@ -33,33 +55,36 @@
 @layer tokens {
   :root {
     /* 색: OKLCH (명도 L이 눈에 보이는 밝기와 일치) */
-    --c-ink:   oklch(16.5% 0.002 17);                                /* 배경 검정 #0f0e0e */
-    --c-red:   oklch(57.3% 0.233 29.5);                              /* F1 레드 #e10600 */
-    --c-paper: oklch(98% 0 0);                                       /* 글자 흰색 */
-    --c-paper-muted: oklch(from var(--c-paper) l c h / 0.62);        /* 보조 글자: 흰색의 투명도만 낮춤 */
-    --c-line:        oklch(from var(--c-paper) l c h / 0.28);        /* 구분선 */
-    --c-track:       oklch(from var(--c-red) calc(l * 0.45) calc(c * 0.55) h); /* 아직 안 그려진 트랙: 어두운 빨강 */
+    --c-ink: oklch(16.5% 0.002 17); /* 배경 검정 #0f0e0e */
+    --c-red: oklch(57.3% 0.233 29.5); /* F1 레드 #e10600 */
+    --c-paper: oklch(98% 0 0); /* 글자 흰색 */
+    --c-paper-muted: oklch(
+      from var(--c-paper) l c h / 0.62
+    ); /* 보조 글자: 흰색의 투명도만 낮춤 */
+    --c-line: oklch(from var(--c-paper) l c h / 0.28); /* 구분선 */
+    --c-track: oklch(
+      from var(--c-red) calc(l * 0.45) calc(c * 0.55) h
+    ); /* 아직 안 그려진 트랙: 어두운 빨강 */
 
     /* 서체 */
-    --ff-title:  "Anybody", "Arial Narrow", sans-serif;
+    --ff-title: "Anybody", "Arial Narrow", sans-serif;
     --ff-script: "Oooh Baby", cursive;
-    --ff-display:"Anton", Impact, sans-serif;
-    --ff-mono:   "ModeNine", "JetBrains Mono", ui-monospace, monospace;
-    --ff-body:   "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    --ff-display: "Anton", Impact, sans-serif;
+    --ff-mono: "ModeNine", "JetBrains Mono", ui-monospace, monospace;
+    --ff-body: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
 
-    /* 유체 타입 스케일 (375px → 1440px 사이에서 기준·배율이 같이 커짐) — 지원 안 되는 브라우저용 clamp 값 */
+    /* 유체 타입 스케일 (375px → 1440px 사이에서 기준·배율이 같이 커짐) — 지원 안 되는 브라우저용 clamp 값
+       숫자 = 배율의 거듭제곱 횟수 (4단계는 쓰는 곳이 없어 뺌) */
     --fs--2: 0.6875rem;
     --fs--1: 0.8125rem;
-    --fs-0: clamp(1rem,     0.956rem + 0.188vw, 1.125rem);
-    --fs-1: clamp(1.2rem,   1.068rem + 0.563vw, 1.575rem);
-    --fs-2: clamp(1.44rem,  1.171rem + 1.149vw, 2.205rem);
+    --fs-0: clamp(1rem, 0.956rem + 0.188vw, 1.125rem);
+    --fs-1: clamp(1.2rem, 1.068rem + 0.563vw, 1.575rem);
+    --fs-2: clamp(1.44rem, 1.171rem + 1.149vw, 2.205rem);
     --fs-3: clamp(1.728rem, 1.249rem + 2.042vw, 3.087rem);
-    --fs-4: clamp(2.074rem, 1.282rem + 3.378vw, 4.322rem);
     --fs-5: clamp(2.488rem, 1.234rem + 5.352vw, 6.051rem);
 
     /* 행간: 긴 한글 1.6~1.8 / 짧은 한글 1.2~1.4 / 영문 제목은 더 좁게 */
     --lh-display: 0.9;
-    --lh-heading: 1.15;
     --lh-heading-ko: 1.3;
     --lh-ui: 1.4;
     --lh-body: 1.7;
@@ -72,16 +97,23 @@
     --ls-caps: 0.08em;
 
     /* 간격: rem + vw 조합이라 확대(zoom)에도 같이 커짐 */
-    --margin: clamp(1.25rem, 0.81rem + 1.88vw, 2.8125rem);          /* 375에서 20px, 1440에서 45px */
+    --margin: clamp(
+      1.25rem,
+      0.81rem + 1.88vw,
+      2.8125rem
+    ); /* 375에서 20px, 1440에서 45px */
     --gutter: clamp(1rem, 0.86rem + 0.6vw, 1.5rem);
     --space-s: clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem);
     --space-m: clamp(1.25rem, 0.9rem + 1.5vw, 2.5rem);
     --space-l: clamp(2.5rem, 1.6rem + 3.8vw, 5rem);
-    --gnb-h: clamp(4rem, 3.4rem + 2.6vw, 6.625rem);                  /* 내비 높이: 64px → 106px */
-    --content-max: 90rem;                                            /* 콘텐츠 최대 폭 1440px */
+    --gnb-h: clamp(
+      4rem,
+      3.4rem + 2.6vw,
+      6.625rem
+    ); /* 내비 높이: 64px → 106px */
+    --content-max: 90rem; /* 콘텐츠 최대 폭 1440px */
 
-    /* 모션 */
-    --dur-fast: 200ms;
+    /* 모션 (타이틀 글자 호버) */
     --dur: 350ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -89,113 +121,108 @@
   /* progress()와 pow()를 지원하면 타입 스케일을 수식으로 계산 */
   @supports (opacity: progress(1, 0, 2)) and (opacity: pow(2, 1)) {
     :root {
-      --vw-mn: 375px;                                                 /* 모바일 시안 폭 */
-      --vw-mx: 1440px;                                                /* 데스크탑 시안 폭 */
-      --vw-progress: progress(100vw, var(--vw-mn), var(--vw-mx));     /* 0(모바일) ~ 1(데스크탑) */
+      --vw-mn: 375px; /* 모바일 시안 폭 */
+      --vw-mx: 1440px; /* 데스크탑 시안 폭 */
+      --vw-progress: progress(
+        100vw,
+        var(--vw-mn),
+        var(--vw-mx)
+      ); /* 0(모바일) ~ 1(데스크탑) */
 
-      --base-mn: 1rem;                                                /* 모바일 본문 16px */
-      --base-mx: 1.125rem;                                            /* 데스크탑 본문 18px */
-      --base-real: calc(var(--base-mn) + (var(--base-mx) - var(--base-mn)) * var(--vw-progress));
+      --base-mn: 1rem; /* 모바일 본문 16px */
+      --base-mx: 1.125rem; /* 데스크탑 본문 18px */
+      --base-real: calc(
+        var(--base-mn) + (var(--base-mx) - var(--base-mn)) * var(--vw-progress)
+      );
 
-      --mult-mn: 1.2;                                                 /* 모바일 배율: 단3도 */
-      --mult-mx: 1.4;                                                 /* 데스크탑 배율: 더 극적으로 */
-      --mult-real: calc(var(--mult-mn) + (var(--mult-mx) - var(--mult-mn)) * var(--vw-progress));
+      --mult-mn: 1.2; /* 모바일 배율: 단3도 */
+      --mult-mx: 1.4; /* 데스크탑 배율: 더 극적으로 */
+      --mult-real: calc(
+        var(--mult-mn) + (var(--mult-mx) - var(--mult-mn)) * var(--vw-progress)
+      );
 
-      --fs--2: calc(var(--base-real) * pow(var(--mult-real), -2));    /* 각주 */
-      --fs--1: calc(var(--base-real) * pow(var(--mult-real), -1));    /* 작은 라벨 */
-      --fs-0:  calc(var(--base-real) * pow(var(--mult-real), 0));     /* 본문 */
-      --fs-1:  calc(var(--base-real) * pow(var(--mult-real), 1));     /* 수치·LAP */
-      --fs-2:  calc(var(--base-real) * pow(var(--mult-real), 2));
-      --fs-3:  calc(var(--base-real) * pow(var(--mult-real), 3));     /* 슬로건 */
-      --fs-4:  calc(var(--base-real) * pow(var(--mult-real), 4));
-      --fs-5:  calc(var(--base-real) * pow(var(--mult-real), 5));     /* 62 LAPS · In Korea */
+      --fs--2: calc(var(--base-real) * pow(var(--mult-real), -2)); /* 각주 */
+      --fs--1: calc(
+        var(--base-real) * pow(var(--mult-real), -1)
+      ); /* 작은 라벨 */
+      --fs-0: calc(var(--base-real) * pow(var(--mult-real), 0)); /* 본문 */
+      --fs-1: calc(var(--base-real) * pow(var(--mult-real), 1)); /* 수치·LAP */
+      --fs-2: calc(
+        var(--base-real) * pow(var(--mult-real), 2)
+      ); /* 슬로건(모바일·태블릿) */
+      --fs-3: calc(
+        var(--base-real) * pow(var(--mult-real), 3)
+      ); /* 슬로건(데스크탑) */
+      --fs-5: calc(
+        var(--base-real) * pow(var(--mult-real), 5)
+      ); /* 62 LAPS · In Korea */
     }
   }
 }
 
-
 /* -------------------------------------------------------------
    3. BASE — 서체 등록 · 문서 기본값
    ------------------------------------------------------------- */
-@font-face { font-family: "Anybody"; src: url("fonts/anybody-variable.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
-@font-face { font-family: "Oooh Baby"; src: url("fonts/oooh-baby.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Anton"; src: url("fonts/anton.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
-@font-face { font-family: "ModeNine"; src: local("ModeNine"), url("fonts/ModeNine.woff2") format("woff2"); font-display: swap; } /* 픽셀 모노 폰트 (Freely Distributable, readme 동봉) */
+@font-face {
+  font-family: "Anybody";
+  src: url("fonts/anybody-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Oooh Baby";
+  src: url("fonts/oooh-baby.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anton";
+  src: url("fonts/anton.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-variable.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+} /* ModeNine이 안 뜰 때 대체 */
+@font-face {
+  font-family: "ModeNine";
+  src:
+    local("ModeNine"),
+    url("fonts/ModeNine.woff2") format("woff2");
+  font-display: swap;
+} /* 픽셀 모노 폰트 (Freely Distributable, readme 동봉) */
 
 @layer base {
   body {
-    margin: 0;                           /* 리셋이 남겨둔 브라우저 기본 8px 여백 제거 → 화면 끝까지 꽉 채움 */
     background: var(--c-ink);
     color: var(--c-paper);
     font-family: var(--ff-body);
     font-size: var(--fs-0);
     line-height: var(--lh-body);
     letter-spacing: var(--ls-body-ko);
-    word-break: keep-all;                /* 한글을 단어 단위로 줄바꿈 */
-    overflow-wrap: anywhere;             /* 아주 긴 단어만 예외로 끊기 */
+    word-break: keep-all; /* 한글을 단어 단위로 줄바꿈 */
+    overflow-wrap: anywhere; /* 아주 긴 단어만 예외로 끊기 */
     -webkit-font-smoothing: antialiased;
   }
-  p { text-wrap: pretty; }               /* 마지막 줄에 한 단어만 남는 것 방지 */
-  h1, h2, h3, p, figure, dl, dd { margin: 0; }
+  p {
+    text-wrap: pretty;
+  } /* 마지막 줄에 한 단어만 남는 것 방지 */
 }
 
-
 /* -------------------------------------------------------------
-   4. LAYOUT — wrapper · 히어로 그리드 · 레이스 그리드
+   4. LAYOUT — 페이지 골조: 어느 구역에도 속하지 않는 공통 틀
    ------------------------------------------------------------- */
 @layer layout {
   /* wrapper: 논리 속성으로 최대 폭 + 가운데 정렬 + 양옆 여백 (container는 컨테이너 쿼리와 헷갈려서 wrapper로 명명) */
   .wrapper {
-    max-inline-size: calc(var(--content-max) + 2 * var(--margin)); /* 최대 폭 (= max-width), 패딩 포함이라 여백만큼 더함 */
-    margin-inline: auto;                 /* 좌우 auto → 가로 중앙 정렬 */
-    padding-inline: var(--margin);       /* 작은 화면에서 글이 화면 끝에 닿지 않게 */
+    max-inline-size: calc(
+      var(--content-max) + 2 * var(--margin)
+    ); /* 최대 폭 (= max-width), 패딩 포함이라 여백만큼 더함 */
+    margin-inline: auto; /* 좌우 auto → 가로 중앙 정렬 */
+    padding-inline: var(--margin); /* 작은 화면에서 글이 화면 끝에 닿지 않게 */
   }
-
-  /* 히어로: 양끝 여백 칸 + 12단 + 여백 칸, 이름 붙인 선(full/content)으로 배치 */
-  .hero {
-    --margin-col: max(0px, var(--margin) - var(--gutter));
-    position: relative;
-    isolation: isolate;                  /* 새 쌓임 맥락: 블렌드와 z-index를 히어로 안에 가둠 */
-    container: hero / inline-size;       /* 타이틀 크기를 히어로 폭(cqi) 기준으로 */
-    min-block-size: 100svh;
-    display: grid;
-    grid-template-columns:
-      [full-start] minmax(0, var(--margin-col))
-      [content-start] repeat(12, minmax(0, 1fr))
-      [content-end] minmax(0, var(--margin-col)) [full-end];
-    column-gap: var(--gutter);
-    /* 모바일 행: 내비 | 타이틀 | In Korea | 슬로건 | 본문 | 빈 공간 | 날짜·장소 */
-    grid-template-rows: [top] var(--gnb-h) [title] auto [script] auto [slogan] auto [lead] auto 1fr [meta] auto [end];
-    row-gap: var(--space-s);
-    padding-block-end: var(--space-m);
-    background: var(--c-ink);
-    overflow: clip;
-    /* 타이틀 크기: In Korea가 같은 값으로 타이틀 중심을 따라가도록 히어로에서 정의 */
-    --title-mt: 6svh;                     /* 타이틀 위 여백 (In Korea도 같은 값을 써서 중심을 맞춤) */
-    --title-p: 1;
-    --title-wght: 700;
-    --title-em: 2.52;                     /* 'FORMULA1'의 폭이 글자 크기의 몇 배인지 (wdth 53) */
-    --title-fs: min(calc(94cqi / var(--title-em)), 60svh);   /* 히어로 폭의 94%를 채우되, 아주 넓은 화면에서는 높이 60%까지만 */
-  }
-
-  /* 레이스: 컨테이너 쿼리로 자기 폭에 따라 배치가 바뀌는 컴포넌트 */
-  .race { container: race / inline-size; overflow-x: clip; }   /* clip: 가로 넘침만 자르고 sticky는 유지 */
-  .race__stage {
-    display: grid;
-    gap: var(--space-m);
-    padding-block: var(--space-l);
-    /* 좁을 때: 서킷 → 제목 → 설명 → 일정 */
-    grid-template-areas: "circuit" "head" "desc" "practice" "race";
-  }
-  .race__info { display: contents; }     /* 정보 묶음의 자식들을 바로 그리드에 배치 */
-}
-
-
-/* -------------------------------------------------------------
-   5. COMPONENTS
-   ------------------------------------------------------------- */
-@layer components {
 
   /* 글로벌 내비: position fixed = 화면 기준 고정 */
   .gnb {
@@ -208,15 +235,87 @@
     align-items: center;
     padding-inline: var(--margin);
   }
-  .gnb__logo { color: var(--c-paper); }
-  .gnb__logo svg { inline-size: clamp(3.75rem, 2.5rem + 5vw, 7.5rem); }   /* 60px → 120px */
-  .gnb__logo:focus-visible { outline: 2px solid var(--c-paper); outline-offset: 6px; }
+  .gnb__logo {
+    color: var(--c-paper);
+  }
+  .gnb__logo svg {
+    inline-size: clamp(3.75rem, 2.5rem + 5vw, 7.5rem);
+  } /* 60px → 120px */
+  .gnb__logo:focus-visible {
+    outline: 2px solid var(--c-paper);
+    outline-offset: 6px;
+  }
 
-  /* ── 히어로 레이어: 빨강(노멀) 1 < 타이틀(노멀) 2 < 사진(빨강 2도, 노멀) 3 < 글자 5
-     사진은 미리 빨강·검정 2도로 만든 PNG라 타이틀 앞에 그대로 둠.
-     하늘은 투명이라 타이틀이 비치고, 건물이 타이틀을 빨강으로 가림 ── */
+  /* 하단 크레딧 */
+  .credit {
+    padding-block: var(--space-m) 0; /* 아래 여백 없음: 레이스 고정 구간이 끝난 뒤 더 밀려 내려가지 않게 */
+    font-size: var(--fs--2);
+    font-weight: 300;
+    line-height: var(--lh-ui);
+    text-align: center;
+    color: var(--c-paper-muted);
+  }
+}
+
+/* -------------------------------------------------------------
+   5. HERO — 그리드 하나에 레이어를 겹침(Pile)
+   ------------------------------------------------------------- */
+@layer hero {
+  /* ── 5-1. 그리드: 양끝 여백 칸 + 12단 + 여백 칸, 이름 붙인 선(full/content)으로 배치 ── */
+  .hero {
+    --margin-col: max(0px, var(--margin) - var(--gutter));
+    position: relative;
+    isolation: isolate; /* 새 쌓임 맥락: z-index를 히어로 안에 가둠 */
+    container: hero / inline-size; /* 타이틀 크기를 히어로 폭(cqi) 기준으로 */
+    min-block-size: 100svh;
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(0, var(--margin-col))
+      [content-start] repeat(12, minmax(0, 1fr))
+      [content-end] minmax(0, var(--margin-col)) [full-end];
+    column-gap: var(--gutter);
+    /* 모바일 행: 내비 | 타이틀 | In Korea | 슬로건 | 본문 | 빈 공간 | 날짜·장소 */
+    grid-template-rows:
+      [top] var(--gnb-h)
+      [title] auto [script] auto [slogan] auto [lead] auto 1fr [meta] auto [end];
+    row-gap: var(--space-s);
+    padding-block-end: var(--space-m);
+    background: var(--c-ink);
+    overflow: clip;
+
+    /* 타이틀 변수: In Korea도 같은 값을 써야 해서 부모인 히어로에 둠 */
+    --title-mt: 6svh; /* 타이틀 위 여백 (In Korea도 같은 값을 써서 중심을 맞춤) */
+    --title-wght: 700; /* 굵기 (progress() 미지원 시 고정값) */
+    --title-em: 2.52; /* 'FORMULA1'의 폭이 글자 크기의 몇 배인지 (wdth 53) */
+    --title-fs: min(
+      calc(94cqi / var(--title-em)),
+      60svh
+    ); /* 히어로 폭의 94%를 채우되, 아주 넓은 화면에서는 높이 60%까지만 */
+  }
+
+  /* 타이틀 굵기·폭: progress() 지원 시 화면 폭에 따라 연속으로 */
+  @supports (opacity: progress(1, 0, 2)) {
+    .hero {
+      --title-p: progress(100vw, 375px, 768px); /* 375에서 0, 768부터 1 */
+      --title-wght: calc(241 + 459 * var(--title-p)); /* 굵기 241 → 700 */
+      --title-em: calc(
+        1.31 + 1.205 * var(--title-p)
+      ); /* 굵기에 따라 글자 폭도 넓어짐 */
+    }
+  }
+  @supports not (opacity: progress(1, 0, 2)) {
+    @media (max-width: 39.99em) {
+      .hero {
+        --title-wght: 300;
+        --title-em: 1.5;
+      }
+    } /* 미지원 브라우저: 모바일은 얇게 */
+  }
+
+  /* ── 5-2. 타이틀 (레이어 2) ──
+     쌓는 순서: 빨강 1 < 타이틀 2 < 사진 3 < 글자 5
+     사진은 빨강·검정 2도 PNG. 하늘은 투명이라 타이틀이 비치고, 건물이 타이틀을 가림 */
   .hero__title {
-    /* 375 → 768px 사이에서 굵기 241 → 700, 그 이상은 700 고정 (변수는 .hero에) */
     grid-column: full;
     grid-row: title;
     justify-self: center;
@@ -224,7 +323,7 @@
     z-index: 2;
     display: flex;
     font-family: var(--ff-title);
-    font-stretch: 53%;                   /* 가변 폰트 폭 축 */
+    font-stretch: 53%; /* 가변 폰트 폭 축 */
     font-weight: var(--title-wght);
     font-size: var(--title-fs);
     line-height: 1;
@@ -233,46 +332,54 @@
   }
   .hero__title span {
     display: inline-block;
-    text-box: trim-both cap alphabetic;  /* 위아래 여백을 잘라 박스 = 대문자 높이 → 중심 계산이 글자 기준이 됨 */
+    text-box: trim-both cap alphabetic; /* 위아래 여백을 잘라 박스 = 대문자 높이 → 중심 계산이 글자 기준이 됨 */
     transform-origin: 50% 100%;
     transition: scale var(--dur) var(--ease-out);
   }
-  .hero__title span:hover { scale: 1.12; }      /* 호버한 글자만 커짐 */
+  .hero__title span:hover {
+    scale: 1.12;
+  } /* 호버한 글자만 커짐 */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__title span {
+      transition: none;
+    }
+  }
 
-  /* 사진·빨강 레이어: 히어로(relative)를 기준으로 absolute로 꽉 채움 → 그리드 행 높이에 영향을 주지 않음 */
-  .hero__media, .hero__tint {
+  /* ── 5-3. 빨강(1)·사진(3) 레이어: 히어로(relative) 기준 absolute로 꽉 채움 → 그리드 행 높이에 영향 없음 ── */
+  .hero__media,
+  .hero__tint {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
-    pointer-events: none;                /* 아래 글자 호버를 막지 않게 */
+    pointer-events: none; /* 아래 글자 호버를 막지 않게 */
   }
   .hero__tint {
     z-index: 1;
-    background: var(--c-red);            /* 빨강 사각형, 노멀 */
+    background: var(--c-red);
   }
   .hero__media {
     z-index: 3;
     object-fit: cover;
-    object-position: 50% 100%;           /* 아래 기준, 양옆만 크롭 */
+    object-position: 50% 100%; /* 아래 기준, 양옆만 크롭 */
   }
 
+  /* ── 5-4. 글자 (레이어 5) ── */
   .hero__script {
     grid-column: full;
-    grid-row: script;                    /* 모바일: 피그마처럼 타이틀 바로 아래 */
+    grid-row: script; /* 모바일: 피그마처럼 타이틀 바로 아래 */
     justify-self: center;
-    margin-block-end: var(--space-s);    /* 아래 슬로건과 살짝 띄움 */
+    margin-block-end: var(--space-s); /* 아래 슬로건과 살짝 띄움 */
     z-index: 5;
-    color: var(--c-ink);                 /* 피그마: 검정 */
+    color: var(--c-ink); /* 피그마: 검정 */
     font-family: var(--ff-script);
     font-size: var(--fs-5);
     line-height: 1;
-    text-box: trim-both cap alphabetic;  /* 박스 = 대문자 높이 → 타이틀과 글자 기준으로 중심 맞춤 */
+    text-box: trim-both cap alphabetic; /* 박스 = 대문자 높이 → 타이틀과 글자 기준으로 중심 맞춤 */
     letter-spacing: -0.02em;
     white-space: nowrap;
     pointer-events: none;
   }
-
   .hero__slogan {
     grid-column: content-start / span 9;
     grid-row: slogan;
@@ -286,7 +393,7 @@
     grid-column: content;
     grid-row: lead;
     z-index: 5;
-    max-inline-size: 42ch;               /* 한 줄 길이 제한 */
+    max-inline-size: 42ch; /* 한 줄 길이 제한 */
     font-weight: 500;
     line-height: var(--lh-body);
   }
@@ -295,35 +402,146 @@
     grid-row: meta;
     z-index: 5;
     display: flex;
-    flex-direction: column-reverse;      /* 피그마 모바일: 장소 위, 날짜 아래 */
+    flex-direction: column-reverse; /* 피그마 모바일: 장소 위, 날짜 아래 */
     align-items: flex-end;
     gap: 0.25em;
     line-height: var(--lh-ui);
   }
-  .hero__date, .hero__venue { white-space: nowrap; }
-  .hero__date { font-family: var(--ff-mono); font-size: var(--fs-0); letter-spacing: var(--ls-mono); }
-  .hero__venue { font-size: max(0.9375rem, var(--fs--1)); font-weight: 500; }   /* 한글 최소 15px */
+  .hero__date,
+  .hero__venue {
+    white-space: nowrap;
+  }
+  .hero__date {
+    font-family: var(--ff-mono);
+    font-size: var(--fs-0);
+    letter-spacing: var(--ls-mono);
+  }
+  .hero__venue {
+    font-size: max(0.9375rem, var(--fs--1));
+    font-weight: 500;
+  } /* 한글 최소 15px */
 
-  /* ── 레이스 ── */
-  .race__scene { grid-area: circuit; }   /* 서킷을 감싸는 스크롤 구간 (모션에서 높이를 줌) */
+  /* ── 5-5. 태블릿 640px~ : 슬로건이 타이틀 위로, 날짜·장소는 내비 줄로
+           (600px에서는 날짜와 장소가 맞닿아서 640부터) ── */
+  @media (min-width: 40em) {
+    .hero {
+      grid-template-rows:
+        [top meta] var(--gnb-h)
+        [slogan] auto [title script] auto 1fr [lead] auto 23svh [end];
+      --title-mt: 5.5svh;
+    }
+    .hero__slogan {
+      grid-column: content;
+      justify-self: center;
+      text-align: center;
+      margin-block-start: 11.5svh;
+    }
+    .hero__slogan br {
+      display: none;
+    } /* 한 줄로 */
+    /* In Korea는 타이틀과 같은 칸, 같은 위 여백 → 대문자 높이의 정중앙 */
+    .hero__script {
+      align-self: center;
+      margin-block: var(--title-mt) 0;
+    }
+    .hero__lead {
+      grid-column: 9 / content-end;
+      font-weight: 600;
+    } /* 오른쪽: 가운데 머신을 가리지 않게 */
+    .hero__meta {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr; /* 날짜를 정확히 가운데 */
+      align-items: center;
+    }
+    .hero__date {
+      grid-column: 2;
+    }
+    .hero__venue {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
+  /* ── 5-6. 데스크탑 1024px~ : 슬로건은 왼쪽 아래, 본문은 그 위 오른쪽 ── */
+  @media (min-width: 64em) {
+    .hero {
+      grid-template-rows:
+        [top meta] var(--gnb-h)
+        [title script] auto 1fr [lead] auto [slogan] auto [end];
+      --title-mt: 7svh;
+    }
+    .hero__slogan {
+      grid-column: content-start / span 5;
+      justify-self: start;
+      text-align: start;
+      font-size: var(--fs-3);
+      margin-block-start: 0;
+    }
+    .hero__slogan br {
+      display: revert;
+    }
+    .hero__lead {
+      grid-column: 10 / content-end;
+      align-self: end;
+    } /* 오른쪽 4단: 가운데 머신을 가리지 않게 */
+  }
+}
+
+/* -------------------------------------------------------------
+   6. RACE — 컨테이너 쿼리로 자기 폭에 따라 배치가 바뀌는 컴포넌트
+   ------------------------------------------------------------- */
+
+/* 숫자를 애니메이션하려면 타입을 등록해야 함 (LAP 카운터용) */
+@property --lap {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 62;
+}
+
+@layer race {
+  /* ── 6-1. 그리드 ── */
+  .race {
+    container: race / inline-size;
+    overflow-x: clip;
+  } /* clip: 가로 넘침만 자르고 sticky는 유지 */
+  .race__stage {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-l);
+    /* 좁을 때: 서킷 → 제목 → 설명 → 일정 */
+    grid-template-areas: "circuit" "head" "desc" "practice" "race";
+  }
+  .race__info {
+    display: contents;
+  } /* 정보 묶음의 자식들을 바로 그리드에 배치 */
+
+  /* ── 6-2. 서킷 게이지 ── */
+  .race__scene {
+    grid-area: circuit;
+  } /* 서킷을 감싸는 스크롤 구간 (모션에서 높이를 줌) */
   .race__circuit {
     grid-area: circuit;
     display: grid;
     justify-items: center;
     gap: var(--space-s);
   }
-  .race__circuit svg { inline-size: min(100%, 28rem); overflow: visible; }
+  .race__circuit svg {
+    inline-size: min(100%, 28rem);
+    overflow: visible;
+  }
   .track {
     fill: none;
     stroke-width: 14;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .track--base { stroke: var(--c-track); }
+  .track--base {
+    stroke: var(--c-track);
+  }
   .track--progress {
     stroke: var(--c-red);
-    stroke-dasharray: 1;                 /* pathLength=1 → 선 전체 길이 1 */
-    stroke-dashoffset: 0;                /* 0 = 다 그려짐 / 1 = 안 그려짐 */
+    stroke-dasharray: 1; /* pathLength=1 → 선 전체 길이 1 */
+    stroke-dashoffset: 0; /* 0 = 다 그려짐 / 1 = 안 그려짐 */
   }
   .race__lap {
     font-family: var(--ff-mono);
@@ -331,9 +549,16 @@
     letter-spacing: var(--ls-mono);
     counter-reset: lap var(--lap);
   }
-  .race__lap-num::after { content: counter(lap, decimal-leading-zero); }   /* 숫자를 두 자리로 */
+  .race__lap-num::after {
+    content: counter(lap, decimal-leading-zero);
+  } /* 숫자를 두 자리로 */
 
-  .race__head { grid-area: head; display: grid; gap: var(--space-s); }
+  /* ── 6-3. 정보: 제목 · 수치 · 설명 ── */
+  .race__head {
+    grid-area: head;
+    display: grid;
+    gap: var(--space-s);
+  }
   .race__laps {
     font-family: var(--ff-display);
     font-weight: 400;
@@ -354,111 +579,64 @@
   }
   .race__desc {
     grid-area: desc;
-    max-inline-size: 38em;               /* 한글 한 줄 약 38자 */
+    max-inline-size: 38em; /* 한글 한 줄 약 38자 */
     line-height: var(--lh-body);
   }
 
-  .schedule { display: grid; gap: var(--space-s); padding-block-start: var(--space-s); border-block-start: 1px solid var(--c-line); }
-  .schedule--practice { grid-area: practice; }
-  .schedule--race { grid-area: race; }
+  /* ── 6-4. 일정 ── */
+  .schedule {
+    display: grid;
+    gap: var(--space-s);
+    padding-block-start: var(--space-s);
+    border-block-start: 1px solid var(--c-line);
+  }
+  .schedule--practice {
+    grid-area: practice;
+  }
+  .schedule--race {
+    grid-area: race;
+  }
   .schedule__title {
     font-family: var(--ff-mono);
     font-weight: 400;
     font-size: var(--fs-1);
     letter-spacing: var(--ls-caps);
   }
-  .schedule__list { display: grid; gap: 0.5em; }
-  .schedule__row { display: flex; align-items: baseline; gap: 1.5em; line-height: var(--lh-ui); }
+  .schedule__list {
+    display: grid;
+    gap: 0.5em;
+  }
+  .schedule__row {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5em;
+    line-height: var(--lh-ui);
+  }
   .schedule__row dt {
-    min-inline-size: 9ch;                /* 날짜 칸 폭을 글자 수로 고정 → 세로 정렬 */
+    min-inline-size: 9ch; /* 날짜 칸 폭을 글자 수로 고정 → 세로 정렬 */
     font-family: var(--ff-mono);
     font-size: var(--fs--1);
     letter-spacing: var(--ls-mono);
     color: var(--c-paper-muted);
   }
-  .schedule__row dd { font-weight: 500; }
-
-  .credit {
-    padding-block: var(--space-m) 0;    /* 아래 여백 없음: 레이스 고정 구간이 끝난 뒤 더 밀려 내려가지 않게 */
-    font-size: var(--fs--2);
-    font-weight: 300;
-    line-height: var(--lh-ui);
-    text-align: center;
-    color: var(--c-paper-muted);
+  .schedule__row dd {
+    font-weight: 500;
   }
 
-  /* 타이틀 굵기·폭 계산: progress() 지원 시 연속으로 */
-  @supports (opacity: progress(1, 0, 2)) {
-    .hero {
-      --title-p: progress(100vw, 375px, 768px);                 /* 375에서 0, 768부터 1 */
-      --title-wght: calc(241 + 459 * var(--title-p));           /* 굵기 241 → 700 */
-      --title-em: calc(1.31 + 1.205 * var(--title-p));          /* 굵기에 따라 글자 폭도 넓어짐 */
-    }
-  }
-  @supports not (opacity: progress(1, 0, 2)) {
-    @media (max-width: 39.99em) { .hero { --title-wght: 300; --title-em: 1.5; } }   /* 미지원 브라우저: 모바일은 얇게 */
-  }
-}
-
-
-/* -------------------------------------------------------------
-   6. 미디어 쿼리 — 페이지 골조 전환 (모바일 우선, min-width)
-   ------------------------------------------------------------- */
-
-/* 태블릿 640px~ : 슬로건이 타이틀 위로, 날짜·장소는 내비 줄로 (600px에서는 날짜와 장소가 맞닿아서 640부터) */
-@media (min-width: 40em) {
-  @layer layout {
-    .hero {
-      grid-template-rows: [top meta] var(--gnb-h) [slogan] auto [title script] auto 1fr [lead] auto 23svh [end];
-    }
-  }
-  @layer components {
-    .hero__slogan { grid-column: content; justify-self: center; text-align: center; margin-block-start: 11.5svh; }
-    .hero__slogan br { display: none; }                 /* 한 줄로 */
-    .hero { --title-mt: 5.5svh; }
-    /* 태블릿부터 In Korea는 타이틀과 같은 칸, 같은 위 여백 → 대문자 높이의 정중앙 */
-    .hero__script { align-self: center; margin-block: var(--title-mt) 0; }
-    .hero__lead { grid-column: 9 / content-end; font-weight: 600; }   /* 오른쪽: 가운데 머신을 가리지 않게 */
-    .hero__meta {
-      grid-row: meta;
-      grid-column: content;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;                 /* 날짜를 정확히 가운데 */
-      align-items: center;
-    }
-    .hero__date { grid-column: 2; }
-    .hero__venue { grid-column: 3; justify-self: end; }
-  }
-}
-
-/* 데스크탑 1024px~ : 슬로건은 왼쪽 아래, 본문은 오른쪽 */
-@media (min-width: 64em) {
-  @layer layout {
-    .hero {
-      grid-template-rows: [top meta] var(--gnb-h) [title script] auto 1fr [lead] auto [slogan] auto [end];   /* 본문은 슬로건 바로 위 줄, 오른쪽 */
-      padding-block-end: var(--space-m);
-    }
-  }
-  @layer components {
-    .hero { --title-mt: 7svh; }
-    .hero__slogan { grid-row: slogan; grid-column: content-start / span 5; justify-self: start; text-align: start; font-size: var(--fs-3); margin-block-start: 0; }
-    .hero__slogan br { display: revert; }
-    .hero__lead { grid-row: lead; grid-column: 10 / content-end; align-self: end; }   /* 오른쪽 4단: 가운데 머신을 가리지 않게 */
-  }
-}
-
-
-/* -------------------------------------------------------------
-   7. 컨테이너 쿼리 — 레이스 컴포넌트의 배치
-   ------------------------------------------------------------- */
-@layer layout {
-  /* 중간 폭: 제목을 위로 올리고 오른쪽 정렬 */
+  /* ── 6-5. 컨테이너 쿼리: 중간 폭 — 제목을 위로 올리고 오른쪽 정렬 ── */
   @container race (width >= 40rem) {
-    .race__stage { grid-template-areas: "head" "circuit" "desc" "practice" "race"; }
-    .race__head { justify-items: end; text-align: end; }
-    .race__specs { justify-content: flex-end; }
+    .race__stage {
+      grid-template-areas: "head" "circuit" "desc" "practice" "race";
+    }
+    .race__head {
+      justify-items: end;
+      text-align: end;
+    }
+    .race__specs {
+      justify-content: flex-end;
+    }
   }
-  /* 넓은 폭: 왼쪽 서킷 / 오른쪽 정보 2단 */
+  /* ── 6-6. 컨테이너 쿼리: 넓은 폭 — 왼쪽 서킷 / 오른쪽 정보 2단 ── */
   @container race (width >= 64rem) {
     .race__stage {
       grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
@@ -466,110 +644,176 @@
       align-items: start;
       column-gap: var(--space-l);
     }
-    .race__circuit { align-self: center; }
-    .race__circuit svg { inline-size: min(100%, 32rem); }
-    .race__desc, .schedule { text-align: end; justify-self: end; }
-    .schedule__row { justify-content: flex-end; }
+    .race__circuit {
+      align-self: center;
+    }
+    .race__desc,
+    .schedule {
+      text-align: end;
+      justify-self: end;
+    }
+    .schedule__row {
+      justify-content: flex-end;
+    }
   }
 }
 
-
 /* -------------------------------------------------------------
-   8. MOTION — 스크롤 연출 (지원 브라우저 + 움직임 허용일 때만)
+   7. MOTION — 스크롤 연출 (지원 브라우저 + 움직임 허용일 때만)
+   주의: animation 단축 속성은 timeline·range를 초기화하므로 항상 먼저 쓰고, 그 뒤에 timeline·range
    ------------------------------------------------------------- */
 @layer motion {
-  @media (prefers-reduced-motion: reduce) {
-    .hero__title span { transition: none; }
-  }
-
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
+      /* ── 7-1. 내비: 스크롤을 시작하면 뒤에 반투명 유리 배경이 생김
+               (슬로건이 내비 아래를 지나갈 때(히어로 높이쯤)까지 서서히) ── */
+      .gnb {
+        animation: gnb-fill linear both;
+        animation-timeline: scroll();
+        animation-range: 0 100svh;
+      }
 
-      /* 히어로가 화면 위로 빠질 때: 전경은 빠르게, 타이틀은 느리게 → 빌딩이 글자를 덮음 */
-      .hero { view-timeline: --hero block; }
-      .hero__media { animation: city-rise linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
-      .hero__title, .hero__script { animation: title-sink linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
-      .hero__tint { animation: city-rise linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }   /* 빨강도 사진과 같이 이동 */
+      /* ── 7-2. 히어로: 화면 위로 빠질 때 전경은 빠르게, 타이틀은 느리게 → 빌딩이 글자를 덮음 ── */
+      .hero {
+        view-timeline: --hero block;
+      }
+      .hero__media,
+      .hero__tint {
+        animation: city-rise linear both;
+      } /* 빨강도 사진과 같이 이동 */
+      .hero__title,
+      .hero__script {
+        animation: title-sink linear both;
+      }
+      .hero__media,
+      .hero__tint,
+      .hero__title,
+      .hero__script {
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
 
-      /* 기본: 정보는 화면에 들어올 때 나타남 (아래 화면 크기별 규칙이 덮어씀) */
-      .race__circuit { view-timeline: --circuit block; }
-      .track--progress, .race__lap {
+      /* ── 7-3. 레이스 기본: 정보는 화면에 들어올 때 나타남 (아래 화면 크기별 규칙이 덮어씀) ── */
+      .race__circuit {
+        view-timeline: --circuit block;
+      }
+      .track--progress,
+      .race__lap {
         animation: lap-draw linear both;
         animation-timeline: --circuit;
         animation-range: entry 40% cover 60%;
       }
-      .race__head, .race__desc, .schedule {
+      .race__head,
+      .race__desc,
+      .schedule {
         animation: info-in linear both;
         animation-timeline: view();
         animation-range: entry 10% entry 80%;
       }
 
-      /* 모바일 (~640px): 빈 화면 → 서킷이 서서히 나타남 → 스크롤로 게이지가 참 → 아래 정보가 빠르게 올라옴
-         .race__scene을 화면 2배 높이로 만들고, 그 안에서 서킷만 sticky로 붙잡아 둠 */
+      /* ── 7-4. 레이스 모바일 (~640px): 빈 화면 → 서킷이 서서히 나타남 → 스크롤로 게이지가 참 → 아래 정보가 빠르게 올라옴
+               .race__scene을 화면 2배 높이로 만들고, 그 안에서 서킷만 sticky로 붙잡아 둠 ── */
       @media (max-width: 39.99em) {
-        .race__scene { block-size: 200svh; view-timeline: --scene block; }
+        .race__scene {
+          block-size: 200svh;
+          view-timeline: --scene block;
+        }
         .race__circuit {
           /* 서킷 높이 = 폭 × (389/459) + 간격 + LAP 줄 → 그 절반만큼 올려 화면 정중앙에 고정.
              화면 높이만큼 상자를 키우지 않으니 고정이 풀린 뒤 아래 정보가 바로 붙음 */
-          --fig-h: calc(min(100vw - 2 * var(--margin), 28rem) * 0.8475 + var(--space-s) + 2rem);
+          --fig-h: calc(
+            min(100vw - 2 * var(--margin), 28rem) * 0.8475 + var(--space-s) +
+              2rem
+          );
           position: sticky;
           inset-block-start: calc(50svh - var(--fig-h) / 2);
           animation: circuit-fade linear both;
           animation-timeline: --scene;
           animation-range: cover 12% cover 24%;
         }
-        .track--progress, .race__lap {
+        .track--progress,
+        .race__lap {
           animation-timeline: --scene;
           animation-range: cover 26% cover 70%;
         }
-        .race__head, .race__desc, .schedule {
+        .race__head,
+        .race__desc,
+        .schedule {
           animation: info-rise linear both;
           animation-timeline: view();
           animation-range: entry 0% entry 45%;
         }
       }
 
-      /* 태블릿 (640~1024px, 화면이 충분히 높을 때): 데스크탑처럼 구역 전체를 고정하고
-         서킷 등장 → 게이지 → 위 제목은 오른쪽에서, 아래 정보는 왼쪽에서 밀려 들어옴 */
+      /* ── 7-5. 레이스 태블릿 (640~1024px, 화면이 충분히 높을 때): 데스크탑처럼 구역 전체를 고정하고
+               서킷 등장 → 게이지 → 위 제목은 오른쪽에서, 아래 정보는 왼쪽에서 밀려 들어옴 ── */
       @media (min-width: 40em) and (max-width: 63.99em) and (min-height: 40em) {
-        .race { block-size: 300svh; view-timeline: --race block; }
+        .race {
+          block-size: 300svh;
+          view-timeline: --race block;
+        }
         .race__stage {
           position: sticky;
           inset-block-start: 0;
           min-block-size: 100svh;
           align-content: center;
           gap: var(--space-s);
-          padding-block: calc(var(--gnb-h) * 0.75) var(--space-s);   /* 위는 내비를 피하고 */
-          grid-template-columns: 1fr 1fr;                          /* 일정 두 개를 나란히 → 한 화면에 들어오게 */
+          padding-block: calc(var(--gnb-h) * 0.75) var(--space-s); /* 위는 내비를 피하고 */
+          grid-template-columns: 1fr 1fr; /* 일정 두 개를 나란히 → 한 화면에 들어오게 */
           grid-template-areas: "head head" "circuit circuit" "desc desc" "practice race";
           column-gap: var(--gutter);
         }
-        /* 화면 높이가 낮아도 한 화면에 다 들어오도록 서킷 크기를 남는 높이에 맞춤 */
-        .race__circuit svg { inline-size: min(100%, 28rem, (100svh - var(--race-rest, 32rem)) / 0.8475); }
+        /* 화면 높이가 낮아도 한 화면에 다 들어오도록 서킷 크기를 남는 높이에 맞춤 (32rem = 서킷 외 제목·설명·일정 높이) */
+        .race__circuit svg {
+          inline-size: min(100%, 28rem, (100svh - 32rem) / 0.8475);
+        }
         .race__circuit {
           animation: circuit-fade linear both;
           animation-timeline: --race;
           animation-range: contain 0% contain 12%;
         }
-        .track--progress, .race__lap {
+        .track--progress,
+        .race__lap {
           animation-timeline: --race;
           animation-range: contain 12% contain 55%;
         }
-        .race__head { animation: from-right linear both; }
-        .race__desc, .schedule { animation: from-left linear both; }
-        .race__head, .race__desc, .schedule { animation-timeline: --race; }
-        .race__head         { animation-range: contain 58% contain 72%; }
-        .race__desc         { animation-range: contain 64% contain 78%; }
-        .schedule--practice { animation-range: contain 68% contain 82%; }
-        .schedule--race     { animation-range: contain 72% contain 86%; }
+        .race__head {
+          animation: from-right linear both;
+        }
+        .race__desc,
+        .schedule {
+          animation: from-left linear both;
+        }
+        .race__head,
+        .race__desc,
+        .schedule {
+          animation-timeline: --race;
+        }
+        .race__head {
+          animation-range: contain 58% contain 72%;
+        }
+        .race__desc {
+          animation-range: contain 64% contain 78%;
+        }
+        .schedule--practice {
+          animation-range: contain 68% contain 82%;
+        }
+        .schedule--race {
+          animation-range: contain 72% contain 86%;
+        }
       }
 
-      /* 넓은 화면: 서킷 구역을 화면에 고정(sticky)하고 스크롤로 연출 */
+      /* ── 7-6. 레이스 데스크탑 (1024px~, 화면이 충분히 높을 때): 구역을 화면에 고정(sticky)하고 스크롤로 연출 ── */
       @media (min-width: 64em) and (min-height: 40em) {
-        .race__scene { display: contents; }   /* 넓은 화면에서는 감싸개 없이 서킷이 바로 그리드에 */
-        .race { block-size: 280svh; view-timeline: --race block; }
+        .race__scene {
+          display: contents;
+        } /* 감싸개 없이 서킷이 바로 그리드에 */
+        .race {
+          block-size: 280svh;
+          view-timeline: --race block;
+        }
         .race__stage {
-          position: sticky;                     /* 구역 안에서만 고정 */
+          position: sticky; /* 구역 안에서만 고정 */
           inset-block-start: 0;
           min-block-size: 100svh;
           align-content: center;
@@ -579,31 +823,116 @@
           animation-timeline: --race;
           animation-range: contain 52% contain 68%;
         }
-        .track--progress, .race__lap {
+        .track--progress,
+        .race__lap {
           animation-timeline: --race;
           animation-range: contain 5% contain 50%;
         }
-        .race__head, .race__desc, .schedule { animation-timeline: --race; }
-        .race__head     { animation-range: contain 62% contain 74%; }
-        .race__desc     { animation-range: contain 66% contain 78%; }
-        .schedule--practice { animation-range: contain 70% contain 82%; }
-        .schedule--race     { animation-range: contain 74% contain 86%; }
+        .race__head,
+        .race__desc,
+        .schedule {
+          animation-timeline: --race;
+        }
+        .race__head {
+          animation-range: contain 62% contain 74%;
+        }
+        .race__desc {
+          animation-range: contain 66% contain 78%;
+        }
+        .schedule--practice {
+          animation-range: contain 70% contain 82%;
+        }
+        .schedule--race {
+          animation-range: contain 74% contain 86%;
+        }
       }
 
-      /* 스크롤을 시작하면 내비 뒤에 반투명 배경이 생김 (글자 위에 로고가 겹쳐도 읽히게) */
-      /* 단색 박스 대신 반투명 유리: 슬로건이 내비 아래를 지나갈 때(히어로 높이쯤)까지 서서히 */
-      .gnb { animation: gnb-fill linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
-      @keyframes gnb-fill { to { background: oklch(from var(--c-ink) l c h / 0.3); backdrop-filter: blur(14px) saturate(1.2); } }
-
-      @keyframes city-rise   { to { translate: 0 -22%; } }
-      @keyframes title-sink  { to { translate: 0 calc(var(--title-fs) * 0.28); } }   /* 타이틀 높이(글자 크기×0.8)의 35% */
-      @keyframes lap-draw    { from { stroke-dashoffset: 1; --lap: 0; } to { stroke-dashoffset: 0; --lap: 62; } }
-      @keyframes info-in     { from { opacity: 0; translate: 0 1.5rem; } to { opacity: 1; translate: 0 0; } }
-      @keyframes info-rise   { from { opacity: 0; translate: 0 3rem; } 40% { opacity: 1; } to { opacity: 1; translate: 0 0; } }   /* 투명도는 빨리, 위치는 끝까지 */
-      @keyframes circuit-fade { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes from-right  { from { opacity: 0; translate: 40% 0; } to { opacity: 1; translate: 0 0; } }
-      @keyframes from-left   { from { opacity: 0; translate: -40% 0; } to { opacity: 1; translate: 0 0; } }
-      @keyframes circuit-slide { from { translate: calc((34rem + var(--space-l)) / 2) 0; } to { translate: 0 0; } }  /* 가운데 → 왼쪽 칸 */
+      /* ── 7-7. 키프레임 (쓰이는 순서대로) ── */
+      @keyframes gnb-fill {
+        to {
+          background: oklch(from var(--c-ink) l c h / 0.3);
+          backdrop-filter: blur(14px) saturate(1.2);
+        }
+      }
+      @keyframes city-rise {
+        to {
+          translate: 0 -22%;
+        }
+      }
+      @keyframes title-sink {
+        to {
+          translate: 0 calc(var(--title-fs) * 0.28);
+        }
+      } /* 타이틀 높이(글자 크기×0.8)의 35% */
+      @keyframes lap-draw {
+        from {
+          stroke-dashoffset: 1;
+          --lap: 0;
+        }
+        to {
+          stroke-dashoffset: 0;
+          --lap: 62;
+        }
+      }
+      @keyframes info-in {
+        from {
+          opacity: 0;
+          translate: 0 1.5rem;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      @keyframes info-rise {
+        from {
+          opacity: 0;
+          translate: 0 3rem;
+        }
+        40% {
+          opacity: 1;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      } /* 투명도는 빨리, 위치는 끝까지 */
+      @keyframes circuit-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes from-right {
+        from {
+          opacity: 0;
+          translate: 40% 0;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      @keyframes from-left {
+        from {
+          opacity: 0;
+          translate: -40% 0;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      @keyframes circuit-slide {
+        from {
+          translate: calc((34rem + var(--space-l)) / 2) 0;
+        }
+        to {
+          translate: 0 0;
+        }
+      } /* 가운데 → 왼쪽 칸 */
     }
   }
 }
